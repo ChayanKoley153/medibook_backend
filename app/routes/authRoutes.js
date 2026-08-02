@@ -5,9 +5,10 @@ const DoctorControllerUser = require("../controller/doctorController");
 const AuthCheck = require("../middleware/auth");
 
 const router = express.Router();
+
+
 router.post("/auth/register", AuthController.signUp);
 router.post("/auth/login", AuthController.signIn);
-
 router.post("/auth/verify_otp", AuthController.otp);
 router.post("/refresh-token", AuthController.refreshToken);
 router.get("/user/dashboard", AuthCheck, AuthController.dashboard);
@@ -28,14 +29,10 @@ router.post(
 );
 
 router.get("/diagnostic/nearby", MapController.areaMap);
-router.post(
-  "/user/slot/list",
 
-  DoctorControllerUser.getDoctorSlots,
-);
-router.get(
-  "/user/history",
+router.post("/user/slot/list", DoctorControllerUser.getDoctorSlots);
 
-  DoctorControllerUser.historyUser,
-);
+router.get("/user/history", DoctorControllerUser.historyUser);
+
+
 module.exports = router;

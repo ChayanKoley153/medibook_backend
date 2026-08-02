@@ -69,7 +69,10 @@ class AdminController {
 
   async doctorListData(req, res) {
     try {
+      const page = Number(req.query.page) || 1;
+      const limit = Number(req.query.limit) || 5;
       const search = req.query.search || "";
+      const skip = (page - 1) * limit;
 
       const pipeline = [
         {
@@ -97,13 +100,24 @@ class AdminController {
         {
           $sort: { createdAt: -1 },
         },
+        {
+          $facet: {
+            data: [{ $skip: skip }, { $limit: limit }],
+            totalCount: [{ $count: "count" }],
+          },
+        },
       ];
 
-      const doctors = await DoctorSchema.aggregate(pipeline);
+      const result = await DoctorSchema.aggregate(pipeline);
+      const doctors = result[0].data;
+      const totalItems = result[0].totalCount[0]?.count || 0;
 
       res.status(200).json({
         message: "Doctor list fetch successful",
-        totalItems: doctors.length,
+        page,
+        limit,
+        totalItems,
+        totalPages: Math.ceil(totalItems / limit) || 1,
         data: doctors,
       });
     } catch (err) {
@@ -395,12 +409,41 @@ class AdminController {
 
   async appointMentList(req, res) {
     try {
-      let appointlist = await AppointmentSchema.find({}).sort({
-        createdAt: -1,
+      const page = Number(req.query.page) || 1;
+      const limit = Number(req.query.limit) || 5;
+      const status = req.query.status || "";
+      const skip = (page - 1) * limit;
+
+      const filter = {};
+      if (status) {
+        filter.status = status;
+      }
+
+      const [appointlist, totalItems, statusCounts] = await Promise.all([
+        AppointmentSchema.find(filter)
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(limit),
+        AppointmentSchema.countDocuments(filter),
+        AppointmentSchema.aggregate([
+          { $group: { _id: "$status", count: { $sum: 1 } } },
+        ]),
+      ]);
+
+      const counts = { Pending: 0, Confirmed: 0, Cancelled: 0 };
+      statusCounts.forEach((item) => {
+        if (item._id && counts[item._id] !== undefined) {
+          counts[item._id] = item.count;
+        }
       });
 
       res.status(200).json({
         message: "Appointment list fetched successfully",
+        page,
+        limit,
+        totalItems,
+        totalPages: Math.ceil(totalItems / limit) || 1,
+        statusCounts: counts,
         data: appointlist,
       });
     } catch (err) {
@@ -435,10 +478,24 @@ class AdminController {
 
   async departmentList(req, res) {
     try {
-      let list = await DepartmentSchema.find().sort({ createdAt: -1 });
+      const page = Number(req.query.page) || 1;
+      const limit = Number(req.query.limit) || 5;
+      const skip = (page - 1) * limit;
+
+      const [list, totalItems] = await Promise.all([
+        DepartmentSchema.find()
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(limit),
+        DepartmentSchema.countDocuments(),
+      ]);
 
       res.status(200).json({
         status: true,
+        page,
+        limit,
+        totalItems,
+        totalPages: Math.ceil(totalItems / limit) || 1,
         data: list,
         message: "Department list fetch successfully",
       });

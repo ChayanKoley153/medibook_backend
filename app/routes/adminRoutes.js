@@ -33,5 +33,18 @@ router.get(
   `/admin/appointment/acceptedlist`,
   adminController.appointMentAccpetlist,
 );
-router.post(`/admin/diagnostic/create`, mapController.createCenter);
+
+
+// center  create
+router.post("/admin/diagnostic/create", mapController.createCenter);
+
+// center list
+router.get("/admin/diagnostic/list", mapController.centerList);
+
+// center update
+router.post("/admin/diagnostic/update", mapController.updateCenter);
+
+// center delete
+router.post("/admin/diagnostic/delete", mapController.deleteCenter);
+
 module.exports = router;

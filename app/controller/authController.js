@@ -188,7 +188,7 @@ class AuthController {
       const accessToken = jwt.sign(
         { id: user._id, role: user.role },
         process.env.JWT_SECRET || "sagnikduttawebskitters",
-        { expiresIn: "15s" },
+        { expiresIn: "15m" },
       );
 
       const refreshToken = jwt.sign(
@@ -291,13 +291,13 @@ class AuthController {
       //  Generate new tokens (rotation)
       const newAccessToken = jwt.sign(
         { id: account._id, role: account.role },
-        process.env.JWT_SECRET,
-        { expiresIn: "30s" },
+        process.env.JWT_SECRET || "sagnikduttawebskitters",
+        { expiresIn: "15m" },
       );
 
       const newRefreshToken = jwt.sign(
         { id: account._id, role: account.role },
-        process.env.REFRESH_TOKEN_SECRET,
+        process.env.REFRESH_TOKEN_SECRET || "secrectKey",
         { expiresIn: "7d" },
       );
 
